@@ -11,7 +11,6 @@
 import pandas as pd
 import numpy as np
 
-from adata.common.headers import baidu_headers
 from adata.common.utils import requests
 
 
@@ -43,9 +42,13 @@ class StockDividend(object):
         columns = ['report_date', 'dividend_plan', 'ex_dividend_date']
         null_df = pd.DataFrame(data=[], columns=columns)
         # 1.请求接口 url
-        api_url = f"https://gushitong.baidu.com/opendata?openapi=1&dspName=iphone&tn=tangram&client=app&" \
+        api_url = f"https://finance.baidu.com/opendata?openapi=1&dspName=iphone&tn=tangram&client=app&" \
                   f"query={stock_code}&code={stock_code}&word={stock_code}&resource_id=5429&ma_ver=4&finClientType=pc"
-        res = requests.request('get', api_url, headers=baidu_headers.text_headers)
+        headers = {
+            'User-Agent': 'Mozilla/5.0',
+            'Referer': 'https://finance.baidu.com/'
+        }
+        res = requests.request('get', api_url, headers=headers)
 
         # 2. 判断结果是否正确
         if len(res.text) < 1 or res.status_code != 200:

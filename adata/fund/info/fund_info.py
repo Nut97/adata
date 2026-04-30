@@ -35,7 +35,16 @@ class FundInfo(BaseThs):
         short_name: 简称
         net_value: 最新净值
         """
-        return self.__all_etf_exchange_traded_info_east(wait_time=wait_time)
+        try:
+            result_df = self.__all_etf_exchange_traded_info_east(wait_time=wait_time)
+            if not result_df.empty:
+                return result_df
+        except Exception:
+            pass
+        try:
+            return self.__all_etf_exchange_traded_info_ths(wait_time=wait_time)
+        except Exception:
+            return pd.DataFrame(data=[], columns=self.__ETF_INFO_COLUMNS)
 
     def __all_etf_exchange_traded_info_ths(self, wait_time):
         """

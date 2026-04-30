@@ -6,13 +6,14 @@
 import unittest
 import pandas as pd
 import adata
+from adata.stock.cache.calendar import years
 
 class TradeCalendarTest(unittest.TestCase):
     """交易日历测试类"""
 
     def test_trade_calendar_structure(self):
         """测试交易日历数据结构"""
-        for year in range(2000, 2026):
+        for year in years:
             with self.subTest(year=year):
                 df = adata.stock.info.trade_calendar(year=year)
                 
@@ -25,14 +26,14 @@ class TradeCalendarTest(unittest.TestCase):
                     self.assertIn(col, df.columns, f"缺少必要的列: {col}")
                 
                 # 验证数据类型
-                self.assertEqual(df["trade_date"].dtype, "object", f"trade_date 类型错误: {df['trade_date'].dtype}, year={year}")
+                self.assertTrue(pd.api.types.is_string_dtype(df["trade_date"]),
+                                f"trade_date 类型错误: {df['trade_date'].dtype}, year={year}")
                 self.assertEqual(df["trade_status"].dtype, "int64", f"trade_status 类型错误: {df['trade_status'].dtype}, year={year}")
                 self.assertEqual(df["day_week"].dtype, "int64", f"day_week 类型错误: {df['day_week'].dtype}, year={year}")
 
     def test_trade_calendar_values(self):
         """测试交易日历数据值"""
-        # test_years = [2000, 2010, 2020, 2023, 2024, 2025]
-        for year in range(2000, 2025):
+        for year in years:
             with self.subTest(year=year):
                 df = adata.stock.info.trade_calendar(year=year)
                 

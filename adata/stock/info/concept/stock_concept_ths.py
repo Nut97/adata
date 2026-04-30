@@ -291,7 +291,7 @@ class StockConceptThs(StockConceptTemplate):
                          'name': columns[1].text,
                          'reason': trs[i + 1].text, 'source': '同花顺'})
         result_df = pd.DataFrame(data=data, columns=self._CONCEPT_INFO_COLUMNS)
-        result_df.replace(to_replace=[r'\t', r'\n', ' '], value='', regex=True, inplace=True)
+        result_df.replace(to_replace=[r'[\t\r\n\xa0\u3000 ]+'], value='', regex=True, inplace=True)
         return result_df
 
 

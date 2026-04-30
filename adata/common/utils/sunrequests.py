@@ -65,7 +65,13 @@ class SunRequests(object):
         for i in range(times):
             if wait_time:
                 time.sleep(wait_time / 1000)
-            res = requests.request(method=method, url=url, proxies=proxies, **kwargs)
+            try:
+                res = requests.request(method=method, url=url, proxies=proxies, **kwargs)
+            except requests.RequestException:
+                if i == times - 1:
+                    raise
+                time.sleep(retry_wait_time / 1000)
+                continue
             if res.status_code in (200, 404):
                 return res
             time.sleep(retry_wait_time / 1000)

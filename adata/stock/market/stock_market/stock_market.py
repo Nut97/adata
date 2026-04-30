@@ -40,6 +40,9 @@ class StockMarket(object):
         """
         df = self.east_market.get_market(stock_code=stock_code, start_date=start_date, end_date=end_date,
                                          k_type=k_type, adjust_type=adjust_type)
+        if df.empty:
+            df = self.baidu_market.get_market(stock_code=stock_code, start_date=start_date, end_date=end_date,
+                                              k_type=k_type, adjust_type=adjust_type)
         return df
 
     def get_market_min(self, stock_code: str = '000001'):
@@ -69,11 +72,20 @@ class StockMarket(object):
         if code_list is None:
             return pd.DataFrame()
         # 1. 先查询新浪
-        df = self.sina_market.list_market_current(code_list=code_list)
-        # 2. 然后腾讯
-        if df.empty:
-            df = self.qq_market.list_market_current(code_list=code_list)
-        return df
+        sina_df = self.sina_market.list_market_current(code_list=code_list)
+        if sina_df.empty:
+            return self.qq_market.list_market_current(code_list=code_list)
+
+        fetched_codes = set(sina_df['stock_code'].astype(str)) if 'stock_code' in sina_df.columns else set()
+        missing_codes = [code for code in code_list if str(code) not in fetched_codes]
+        if not missing_codes:
+            return sina_df
+
+        qq_df = self.qq_market.list_market_current(code_list=missing_codes)
+        if qq_df.empty:
+            return sina_df
+
+        return pd.concat([sina_df, qq_df], ignore_index=True).drop_duplicates(subset=['stock_code'], keep='first')
 
     def get_market_five(self, stock_code: str = '000001'):
         """
